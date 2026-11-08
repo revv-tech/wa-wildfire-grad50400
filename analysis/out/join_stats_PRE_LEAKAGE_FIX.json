@@ -1,0 +1,118 @@
+{
+ "complete_years": [
+  2012,
+  2013,
+  2014,
+  2019,
+  2020,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "fires_considered": 17440,
+ "joined": 17440,
+ "join_rate_pct": 100.0,
+ "failures": {
+  "off_grid": 0,
+  "bad_date": 0
+ },
+ "antecedent_clamped": 34,
+ "positives": 440,
+ "positive_rate_pct": 2.52,
+ "output": "/Users/revvro/Git/ProjectCheckpoint1/data/joined/fires_gridmet_2012_2026.csv",
+ "univariate_auc": {
+  "erc": 0.818,
+  "bi": 0.786,
+  "fm100": 0.198,
+  "fm1000": 0.188,
+  "vpd": 0.75,
+  "tmmx": 0.686,
+  "rmin": 0.249,
+  "vs": 0.61,
+  "pr": 0.44,
+  "vpd_mean_7d": 0.762,
+  "precip_sum_30d": 0.279,
+  "erc_pct_to_date": 0.581
+ },
+ "univariate_auc_oriented": {
+  "erc": 0.818,
+  "bi": 0.786,
+  "fm100": 0.802,
+  "fm1000": 0.812,
+  "vpd": 0.75,
+  "tmmx": 0.686,
+  "rmin": 0.751,
+  "vs": 0.61,
+  "pr": 0.56,
+  "vpd_mean_7d": 0.762,
+  "precip_sum_30d": 0.721,
+  "erc_pct_to_date": 0.581
+ },
+ "direction": {
+  "erc": "higher=larger",
+  "bi": "higher=larger",
+  "fm100": "lower=larger",
+  "fm1000": "lower=larger",
+  "vpd": "higher=larger",
+  "tmmx": "higher=larger",
+  "rmin": "lower=larger",
+  "vs": "higher=larger",
+  "pr": "lower=larger",
+  "vpd_mean_7d": "higher=larger",
+  "precip_sum_30d": "lower=larger",
+  "erc_pct_to_date": "higher=larger"
+ },
+ "month_only_auc_in_sample": 0.598,
+ "by_class": {
+  "erc": {
+   "small_median": 41.0,
+   "large_median": 64.5
+  },
+  "bi": {
+   "small_median": 32.0,
+   "large_median": 53.0
+  },
+  "fm100": {
+   "small_median": 12.3,
+   "large_median": 8.1
+  },
+  "fm1000": {
+   "small_median": 14.0,
+   "large_median": 9.7
+  },
+  "vpd": {
+   "small_median": 1.08,
+   "large_median": 1.76
+  },
+  "tmmx": {
+   "small_median": 298.4,
+   "large_median": 302.75
+  },
+  "rmin": {
+   "small_median": 32.2,
+   "large_median": 22.5
+  },
+  "vs": {
+   "small_median": 3.0,
+   "large_median": 3.5
+  },
+  "pr": {
+   "small_median": 0.0,
+   "large_median": 0.0
+  },
+  "vpd_mean_7d": {
+   "small_median": 1.08,
+   "large_median": 1.72
+  },
+  "precip_sum_30d": {
+   "small_median": 18.7,
+   "large_median": 5.8
+  },
+  "erc_pct_to_date": {
+   "small_median": 94.29,
+   "large_median": 97.34
+  }
+ }
+}

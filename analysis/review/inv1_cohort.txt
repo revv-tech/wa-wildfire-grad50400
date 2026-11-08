@@ -1,0 +1,72 @@
+Q1 — WHAT DEFINES A VALID CLOSURE DATE
+  code: FIRE_OUT_combined_utc.notna() & >= discovery_proxy_utc
+  FIRE_OUT_combined_utc requires BOTH a parseable FIRE_OUT_DT *and* a FIRE_OUT_TM
+  matching ^(?:[01]\d|2[0-3])[0-5]\d$ — so a present DATE with missing/invalid TIME fails.
+
+  dropped records: 943
+    with a FIRE_OUT *date* present but excluded on TIME: 0 (0.0% of dropped)
+    with no FIRE_OUT date at all:                        943
+
+Q2 — IS CLOSURE NEEDED FOR THE LABEL?
+  label source is ACRES_BURNED. Among dropped records acreage is present and >0 for 943/943 = 100.0%
+  -> closure is a finality PROXY, not a label requirement.
+
+Q3/Q4 — IS MISSINGNESS ASSOCIATED WITH OUTCOME?
+                      fires  positives  positive_rate_pct  median_acres  seasons
+candidate           16084.0      552.0               3.43          0.10     15.0
+primary(closure)    15141.0      446.0               2.95          0.10     15.0
+DROPPED by closure    943.0      106.0              11.24          0.25     15.0
+
+  relative risk of being large if closure is missing: 3.82x
+
+  acreage percentiles:
+    candidate  p50     0.10  p90      6.00  p99     2325.3  max     250280
+    primary    p50     0.10  p90      5.20  p99     1301.2  max     250280
+    dropped    p50     0.25  p90    125.60  p99    12727.6  max     172912
+
+  dropped-rate by season (is the filter time-dependent?):
+         n  miss  miss_pct  large_pct
+y                                    
+2012   782     2      0.26       2.56
+2013   742    11      1.48       2.16
+2014   880     2      0.23       2.61
+2015  1031     4      0.39       3.88
+2016   799     1      0.13       1.63
+2017   846     1      0.12       2.48
+2018  1082    21      1.94       2.03
+2019  1167   111      9.51       2.06
+2020  1163    94      8.08       4.56
+2021  1465    94      6.42       3.48
+2022   990    80      8.08       3.23
+2023  1364   121      8.87       3.45
+2024  1165   122     10.47       4.81
+2025  1424   132      9.27       3.79
+2026  1184   147     12.42       6.76
+
+  dropped-rate by event class:
+                             n  miss  miss_pct
+FIREEVNT_CLASS_LABEL_NM                       
+Classified               10947   421      3.85
+WF                        5137   522     10.16
+
+  dropped-rate by region (top 8 by volume):
+                 n  miss  miss_pct
+REGION_NAME                       
+NORTHEAST     7725   517      6.69
+SOUTHEAST     2634   169      6.42
+SO PUGET      1945   111      5.71
+PACIFIC CASC  1931    82      4.25
+NORTHWEST     1273    34      2.67
+OLYMPIC        576    30      5.21
+
+Q5 — MISSING CLOSURE BUT VALID ACREAGE?
+  943 such records, 106 of them >=100 acres.
+  largest: 172,912 acres (LITTLE GIANT, 2026)
+  top 6 dropped by size:
+  INCIDENT_NM    y       ac FIREEVNT_CLASS_LABEL_NM
+ LITTLE GIANT 2026 172912.0                      WF
+   SINLAHEKIN 2026 166007.0                      WF
+ COLD SPRINGS 2020 140000.0              Classified
+KAISER CANYON 2026 138293.0                      WF
+      WHITNEY 2020 127430.0              Classified
+      MODRITE 2026  57594.0                      WF

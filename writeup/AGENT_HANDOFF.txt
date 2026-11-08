@@ -1,0 +1,175 @@
+================================================================================
+CONTEXT HANDOFF — GRAD 50400 Washington wildfire project, Section 8 revision
+Written 2026-11-08. All figures below are reproducible from the scripts named.
+================================================================================
+
+PURPOSE OF THIS BRIEF
+--------------------------------------------------------------------------------
+You proposed to revise Section 8 using only findings the Colab notebook supports,
+flagging discrepancies with the 15-season pipeline rather than mixing the two.
+The provenance instinct is right. The framing is not: these are not two rival
+analyses. One is a superset of the other. Details below so you can verify rather
+than take this on trust.
+
+THE TWO ARTEFACTS, AND HOW THEY RELATE
+--------------------------------------------------------------------------------
+(A) Colab notebook: Washington_Wildfire_Checkpoint1.ipynb
+    Owner coboaccess@gmail.com, read-only to this team. 23 cells.
+    STRENGTHS, which were adopted wholesale:
+      - Correct timestamp construction: combines DSCVR_DT + DSCVR_TM, localizes to
+        America/Los_Angeles, converts to UTC. Yields a true report INSTANT, not a
+        date. The layer metadata declares Pacific Standard Time / America/Los_Angeles
+        / respectsDaylightSaving=true.
+      - Cohort discipline: event-class, acreage, chronology, strict-duplicate and
+        closure exclusions, with a printed attrition table.
+      - Leakage avoided by construction: nominal latest weather date = report - 2 days
+        (d-2), more conservative than d-1, because gridMET revises recent days and
+        d-1 may not have been AVAILABLE at report time.
+      - Temporal pre-registered split: development <=2021, validation 2022-23,
+        reserved test 2024-25. No random splits.
+      - Disciplined epistemic labelling throughout.
+
+    WHAT IT DOES NOT CONTAIN — this is the decisive point:
+      - NO weather features in the cohort. CORE_FEATURES = latitude, longitude,
+        doy_sin, doy_cos, hour_sin, hour_cos. Six features, location and calendar only.
+      - Its own output states: "Full-cohort weather join completed: NO.
+        Reconstructed examples: 1. Strict report-time-verified examples: 0."
+      - Its only measured associations are therefore near-null by construction:
+        longitude information gain 0.0135 bits, latitude 0.000187; PCA shows no
+        class separation. The notebook correctly warns "N/A separation is not
+        evidence of no signal."
+      - Open flags it sets itself: report_time_provenance_verified=False,
+        weather_version_availability_verified=False, NIFC crosswalk with 0
+        adjudicated matches.
+      - Scaling blocker: fetch_gridmet_point issues one HTTP request per variable
+        per year per incident. For ~17k incidents x 8 variables with a 31-day history
+        straddling years, that is >136,000 requests to THREDDS, which refuses
+        connections after a few hundred. The full-cohort join cannot complete by
+        that route.
+
+(B) analysis/merge_cohort_weather.py (in this team's repo)
+    REIMPLEMENTS the notebook's methodology — same timestamp construction, same
+    exclusion rules, same d-2 convention — and adds the weather join by reading
+    locally clipped CONUS gridMET files instead of per-incident HTTP requests
+    (135 downloads total, then everything is local and offline).
+    => It is the notebook's method, completed. Not a competing analysis.
+
+CONSEQUENCE FOR SECTION 8
+--------------------------------------------------------------------------------
+Restricting Section 8 to notebook-supported findings removes the evidence for:
+  - RESOLUTION CEILING. The claim "4 km daily data cannot capture short-duration
+    wind events" becomes an assertion. The evidence is wind speed at oriented AUC
+    0.514, i.e. essentially chance. Not in the notebook.
+  - THE LEAKAGE FINDING. Same-day vs prior-day on an identical 19,272-fire set:
+    wind 0.599 -> 0.519 (-0.079), while erc moved -0.005 and fuel moisture -0.008
+    to -0.014. Interpretation: same-day mean wind partly described the fire's own
+    run. Not in the notebook.
+  - EVENT-CLASS VERIFICATION (see below). Not in the notebook.
+  - CLOSURE-FILTER BIAS at full precision. The notebook implies ~8.3% (512 vs 445
+    positives over 806 dropped rows); the measured figure is 11.24%.
+A Section 8 built only from the notebook must state that no weather association has
+been calculated. True of the notebook; false of the project.
+
+CURRENT AUTHORITATIVE NUMBERS (analysis/out/merge_stats.json)
+--------------------------------------------------------------------------------
+15 seasons 2012-2026, weather lag d-2:
+  candidate cohort (no closure filter): 16,082 fires, 552 positives, 3.43%
+  primary cohort   (closure filter):    15,139 fires, 446 positives, 2.95%
+  RECOMMENDED: candidate. The closure filter drops 943 fires whose large-fire rate
+  is 11.24% against 2.95% retained — a 3.8x enrichment of the positive class among
+  the excluded. Not missing-at-random.
+
+Oriented AUC, candidate cohort (0.5 = no signal; fuel moisture and humidity run
+inverse, so values are oriented):
+  fm1000 0.807   erc 0.805   fm100 0.781   bi 0.757   vpd_mean_7d 0.756
+  vpd 0.752      rmin 0.748  precip_sum_30d 0.704    tmmx 0.699
+  pr 0.543       vs 0.514
+  month-only baseline 0.605
+ERC has held ~0.80 across every cohort variant and both lags tested: robust.
+
+Attrition, current 15-season run:
+  weather_season_unavailable          -5,704  -> 26,235
+  event_class_not_accepted            -9,887  -> 16,348
+  acreage_missing_negative_or_zero        -69  -> 16,279
+  invalid_location                         -0  -> 16,279
+  invalid_discovery_timestamp              -0  -> 16,279
+  strict_duplicate_unresolved             -49  -> 16,230
+  chronology_requires_review             -146  -> 16,084
+  missing_valid_closure_proxy            -943  -> 15,141
+
+RESOLVED: EVENT-CLASS EXCLUSION (was pending)
+--------------------------------------------------------------------------------
+Of 9,887 excluded records, 8,676 are in six classes where EVERY record is zero-acre
+and none reached 100 acres: False Alarm 5,883, FA 1,239, NS 845, Unclassified 575,
+and SF/DF/VF/OR/RX/PP 134.
+The remaining 1,211 "Other Agency" records are genuine fires (largest 16,840 acres)
+but should still be excluded, because:
+  1. the class exists only 2012-2018, absent from 7 of 15 seasons;
+  2. acreage was recorded for it only in 2012 (119) and 2013 (125), none after;
+  3. those 244 records carry a 13.9% large-fire rate against 2.8% (Classified) and
+     4.6% (WF) — selective recording, not fire behaviour.
+Including them would inject a two-season recording artifact that would corrupt
+leave-one-season-out validation specifically.
+Retained classes are clean: WF and Classified carry acreage on 99.6% of records
+across all seasons.
+CAVEAT: the ArcGIS service publishes NO coded-value domain for FIREEVNT_CLASS_CD or
+FIREEVNT_CLASS_LABEL_NM (both return domain: null). Readings of FA, NS, SF, DF, VF,
+OR, RX, PP are INFERRED from zero-acre behaviour. Do not assert expansions of those
+abbreviations in the write-up.
+
+KNOWN STALE NUMBERS — DO NOT REUSE
+--------------------------------------------------------------------------------
+  "7,744 event-class exclusions"   -> 9,887 (the 7,744 figure was a 12-season run)
+  "164 groups / 355 records"       -> that was a LOOSER duplicate screen (same day,
+                                      location rounded to 0.01 deg) over the
+                                      26,235-record window. The current strict rule
+                                      (date + lat/lon to 3 dp + acreage) excludes 49.
+  "41 negative durations"          -> 146 under the current rule, which also catches
+                                      negative out-dates and uses combined local
+                                      timestamps.
+  "12-season / 17,440 / 19,272 fires" -> superseded by 16,082 (15 seasons).
+  Any ERC figure of 0.818          -> 0.805 after the leakage fix and full coverage.
+
+DO NOT FREEZE NUMBERS RIGHT NOW
+--------------------------------------------------------------------------------
+A gridMET backfill for 2008-2011 is IN FLIGHT (36 files; 1 of 36 complete at the
+time of writing). When it lands:
+  - modelling cohort goes to roughly 19,100 fires, ~593 positives, 19 seasons
+  - the window becomes 2008-2026, which ALIGNS with the notebook's 2008-2025 and
+    dissolves the main discrepancy you proposed to document
+  - 2008-2011 are quiet seasons: 2,984 fires, 41 large = ~1.4%, against 3.4% in the
+    current cohort. The pooled base rate will fall and the per-season spread will widen.
+Revising Section 8 against either cohort before this completes means revising twice.
+
+RECOMMENDED PROVENANCE RULE (instead of "notebook only")
+--------------------------------------------------------------------------------
+One cohort, one pipeline, every number traced to it, and the audit population cited
+separately BY PURPOSE rather than presented as a conflict:
+  31,939  raw DNR file, all years
+  26,235  2012-2026 analysis window
+  17,079  notebook's incident-level audit cohort (2008-2025, closure-filtered)
+  16,082  MODELLING cohort (weather-joined, candidate)   <- Sections 7 and 9 use this
+Sections 6 may cite the audit population. Anything touching weather or modelling
+must use the modelling cohort.
+
+STILL GENUINELY OPEN
+--------------------------------------------------------------------------------
+  1. Candidate vs closure-filtered cohort — a team decision. Evidence favours candidate.
+  2. Report-time provenance: predictors are asserted available by the d-2 convention,
+     not demonstrated. True operational replay needs archived forecast-time data.
+  3. NIFC crosswalk: 0 adjudicated DNR<->NIFC matches so far, so acreage labels are
+     not yet independently verified.
+
+FILES TO VERIFY AGAINST
+--------------------------------------------------------------------------------
+  analysis/profile_dnr.py              DNR quality profile
+  analysis/join_gridmet.py             join + suitability, leakage-controlled
+  analysis/merge_cohort_weather.py     notebook cohort logic + local weather join
+  analysis/out/dnr_stats.json
+  analysis/out/join_stats.json
+  analysis/out/merge_stats.json
+  analysis/out/join_stats_PRE_LEAKAGE_FIX.json   (before/after comparison)
+  data/joined/merged_candidate_no_closure.csv
+  data/joined/merged_primary_with_closure.csv
+Requires numpy, pandas, netCDF4.
+================================================================================

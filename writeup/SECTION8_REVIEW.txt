@@ -1,0 +1,85 @@
+================================================================================
+REVIEW OF SECTION 8 REVISION — checked against analysis/out/merge_stats.json
+2026-11-08
+================================================================================
+
+VERIFIED CORRECT
+--------------------------------------------------------------------------------
+16,082 fires · 552 positives · 3.43% · 96.57% trivial accuracy · 943 excluded
+11.24% vs 2.95% · d-2 convention · 9,712 zero-acre attributed to the 26,235-record
+population. All match exactly. Labelling the zero-acre figure as "earlier profiling
+of the broader population" is the right call.
+
+THE ONE WRONG DECISION: DON'T REMOVE THE WIND AUC
+--------------------------------------------------------------------------------
+It was dropped on the grounds that it "belongs to an intermediate dataset."
+It does not. Wind is 0.514 in the 16,082-fire candidate cohort (0.507 in the
+closure-filtered one). The figure exists for the final population.
+
+It is also the best evidence in that paragraph. "gridMET's 4-km daily resolution
+cannot capture short-duration wind events" is an assertion; "wind speed at report
+time separates large from small fires at 0.514, essentially chance" is proof.
+Put it back with the current value.
+
+ONE NUMBER IS FROM THE WRONG COHORT
+--------------------------------------------------------------------------------
+"164 suspected near-duplicate groups involving 355 records" comes from the earlier
+profile of the 26,235-record window, using a coarse key: same day, location rounded
+to 0.01 degrees. The merged pipeline uses a stricter rule (date + lat/lon to 3
+decimals + acreage) and excludes 49 records.
+
+Presenting 164/355 as current is the exact provenance problem the status table
+flags as pending. Pick one:
+  - cite 49 as the strict-duplicate exclusion in the current cohort, OR
+  - keep 164/355 but label it as the looser screen over the broader population.
+Do not leave it unmarked.
+
+YOU CAN CLOSE ONE "PENDING" ITEM NOW
+--------------------------------------------------------------------------------
+The event-class exclusion count is in the current run: 9,887 records removed —
+the largest exclusion after season availability, dropping 26,235 to 16,348.
+That answers the number. What remains genuinely pending is WHAT those classes
+represent, which needs someone to check the DNR field definitions.
+
+FULL CURRENT ATTRITION (15-season run, d-2)
+--------------------------------------------------------------------------------
+  weather_season_unavailable          -5,704   -> 26,235
+  event_class_not_accepted            -9,887   -> 16,348
+  acreage_missing_negative_or_zero        -69   -> 16,279
+  invalid_location                         -0   -> 16,279
+  invalid_discovery_timestamp              -0   -> 16,279
+  strict_duplicate_unresolved             -49   -> 16,230
+  chronology_requires_review             -146   -> 16,084
+  missing_valid_closure_proxy            -943   -> 15,141
+
+NOTE: chronology_requires_review is 146 here, not the 41 given earlier. The earlier
+figure counted only negative containment durations on raw timestamps; this rule also
+catches negative out-dates and uses the combined local timestamps. Use 146 when
+describing the current cohort.
+
+TWO LIMITATIONS THE REVISION DROPPED
+--------------------------------------------------------------------------------
+Folding eleven bullets into four paragraphs is a good move for the word budget,
+but two things got lost:
+
+1. COMPETING COHORT DEFINITIONS. The Colab notebook reports 17,079 fires with 445
+   positives; the merged pipeline reports 16,082 with 552. This is still the likeliest
+   source of an internal contradiction in the submission, and it belongs in
+   Limitations if it is not resolved before submitting.
+
+2. THE EVENT-CLASS FILTER AS A STATED RISK. It appears in the status table as pending
+   verification, but not in the prose. A 9,887-record exclusion with no documented
+   justification is a genuine limitation, not just an admin item.
+
+Otherwise the writing is tighter than the previous version and the provenance
+labelling is a real improvement. The recommendation to keep this structure is sound.
+
+REFERENCE — CURRENT COHORT FIGURES
+--------------------------------------------------------------------------------
+candidate_no_closure:   16,082 rows   552 positives   3.43%   baseline 0.605
+primary_with_closure:   15,139 rows   446 positives   2.95%   baseline 0.612
+  erc    0.805 / 0.807        fm1000  0.807 / 0.808
+  vs     0.514 / 0.507        pr      0.543 / 0.544
+closure bias: 943 dropped, 106 positives, 11.24% vs 2.95% retained
+seasons: 2012-2026 (15)      weather lag: d-2
+================================================================================

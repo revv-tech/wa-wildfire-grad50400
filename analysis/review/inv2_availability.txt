@@ -1,0 +1,44 @@
+GRIDMET GLOBAL ATTRIBUTES — what the files document about provenance
+==============================================================================
+  subset_of                    https://www.northwestknowledge.net/metdata/data/erc_2024.nc
+  subset_bbox                  N49.1 S45.48 W-124.85 E-116.8
+  note                         clipped from authoritative gridMET CONUS file; NCSS subset service returned corrupt coords/values
+
+PER-VARIABLE OBSERVATION PERIOD (from variable attributes)
+==============================================================================
+  erc     ERC-G                                      [Unitless]  cell_methods=(none declared)
+  bi      BI-G                                       [Unitless]  cell_methods=(none declared)
+  fm100   100 hour fuel moisture                     [Percent]  cell_methods=(none declared)
+  fm1000  1000 hour fuel moisture                    [Percent]  cell_methods=(none declared)
+  vpd     mean vapor presure deficit                 [kPa]  cell_methods=(none declared)
+  tmmx    Daily Maximum Temperature (2m)             [K]  cell_methods=(none declared)
+  rmin    Daily Minimum Relative Humidity (2m)       [%]  cell_methods=(none declared)
+  vs      Daily Mean Wind Speed (10m)                [m/s]  cell_methods=(none declared)
+  pr      Daily Accumulated Precipitation            [mm]  cell_methods=(none declared)
+
+SEARCH FOR ANY VERSION / PUBLICATION / REVISION METADATA
+==============================================================================
+  NONE. No version, creation-date, history or revision attribute present.
+
+
+AUTHORITATIVE CONUS FILE GLOBAL ATTRIBUTES (erc_2020.nc as downloaded)
+==============================================================================
+  geospatial_bounds_crs      EPSG:4326
+  Conventions                CF-1.6
+  geospatial_bounds          POLYGON((-124.7666666333333 49.400000000000000, -124.7666666333333 25.066666666666666, -67.058333300000015 25.066666666666666, -67.058333300000015 49.400000000000000, -124.7666666333333 49.400000000000000))
+  geospatial_lat_min         25.066666666666666
+  geospatial_lat_max         49.40000000000000
+  geospatial_lon_min         -124.7666666333333
+  geospatial_lon_max         -67.058333300000015
+  geospatial_lon_resolution  0.041666666666666
+  geospatial_lat_resolution  0.041666666666666
+  geospatial_lat_units       decimal_degrees north
+  geospatial_lon_units       decimal_degrees east
+  coordinate_system          EPSG:4326
+  author                     John Abatzoglou - University of California Merced, jabatzoglou@ucmerced.edu
+  date                       07 April 2025
+  note1                      The projection information for this file is: GCS WGS 1984.
+  note2                      Citation: Abatzoglou, J.T., 2013, Development of gridded surface meteorological data for ecological applications and modeling, International Journal of Climatology, DOI: 10.1002/joc.3413
+  note3                      Data in slices after last_permanent_slice (1-based) are considered provisional and subject to change with subsequent updates
+  note4                      Data in slices after last_provisional_slice (1-based) are considered early and subject to change with subsequent updates
+  note5                      Days correspond approximately to calendar days ending at midnight, Mountain Standard Time (7 UTC the next calendar day)

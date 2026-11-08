@@ -1,0 +1,20 @@
+{
+ "source": "NOAA NCEI nClimDiv bulk (climdiv), https://www.ncei.noaa.gov/pub/data/cirs/climdiv/",
+ "file_version": "v1.0.0-20261006",
+ "state_code": "45 = Washington",
+ "elements": {
+  "pcpn": "precip_in",
+  "tmpc": "tavg_F",
+  "tmax": "tmax_F",
+  "tmin": "tmin_F",
+  "pdsi": "pdsi",
+  "phdi": "phdi",
+  "pmdi": "pmdi",
+  "zndx": "zndx",
+  "sp03": "spi_3mo",
+  "sp12": "spi_12mo"
+ },
+ "units": "precip inches, temps degF, PDSI/PHDI/PMDI/ZNDX/SPI unitless indices",
+ "missing": "blank cell = -9.99/-99.90 sentinel in source",
+ "note": "statewide=1 unit, divisional=10 WA climate divisions (numbered, names not included), county=WA county FIPS. SPI not published at county level."
+}

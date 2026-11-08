@@ -1,0 +1,7 @@
+{
+ "layer": "DNR Fire Statistics 2008-Present (layer 2)",
+ "source": "https://gis.dnr.wa.gov/site3/rest/services/Public_Wildfire/WADNR_PUBLIC_WD_WildFire_Data/MapServer/2/query",
+ "retrieved": "2026-11-06",
+ "records": 31939,
+ "note": "LAT_COORD/LON_COORD are WGS84 attribute fields; geometry not requested"
+}

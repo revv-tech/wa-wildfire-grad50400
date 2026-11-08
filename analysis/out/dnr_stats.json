@@ -1,0 +1,255 @@
+{
+ "rows": 31939,
+ "cols": 38,
+ "objectid": {
+  "min": 1,
+  "max": 31939,
+  "unique": true,
+  "gaps": 0
+ },
+ "dates": {
+  "parsed": 31939,
+  "unparsed": 0,
+  "min": "2000-06-26",
+  "max": "2026-11-02"
+ },
+ "per_year": {
+  "2000": 3,
+  "2001": 9,
+  "2002": 2,
+  "2003": 2,
+  "2004": 11,
+  "2005": 2,
+  "2006": 3,
+  "2007": 2,
+  "2008": 1495,
+  "2009": 1917,
+  "2010": 1104,
+  "2011": 1154,
+  "2012": 1580,
+  "2013": 1456,
+  "2014": 1700,
+  "2015": 1841,
+  "2016": 1377,
+  "2017": 1479,
+  "2018": 1877,
+  "2019": 1806,
+  "2020": 1876,
+  "2021": 2221,
+  "2022": 1632,
+  "2023": 1833,
+  "2024": 1706,
+  "2025": 2111,
+  "2026": 1740
+ },
+ "per_month": {
+  "1": 76,
+  "2": 91,
+  "3": 696,
+  "4": 1789,
+  "5": 2366,
+  "6": 3977,
+  "7": 9024,
+  "8": 7756,
+  "9": 4240,
+  "10": 1632,
+  "11": 228,
+  "12": 64
+ },
+ "stray_pre_2008": 34,
+ "window": {
+  "from": 2012,
+  "to": 2026,
+  "rows": 26235,
+  "seasons": 15
+ },
+ "acres": {
+  "present": 26235,
+  "missing": 0,
+  "zero": 9712,
+  "min": 0.0,
+  "p25": 0.0,
+  "median": 0.1,
+  "p75": 0.25,
+  "p90": 2.0,
+  "p99": 674.58,
+  "max": 250280.45,
+  "mean": 173.99
+ },
+ "positives": {
+  "10": {
+   "n": 1401,
+   "rate_pct": 5.34
+  },
+  "100": {
+   "n": 587,
+   "rate_pct": 2.237
+  },
+  "300": {
+   "n": 372,
+   "rate_pct": 1.418
+  },
+  "1000": {
+   "n": 232,
+   "rate_pct": 0.884
+  }
+ },
+ "positives_by_season": {
+  "2012": {
+   "pos": 40,
+   "n": 1580,
+   "rate_pct": 2.53
+  },
+  "2013": {
+   "pos": 30,
+   "n": 1456,
+   "rate_pct": 2.06
+  },
+  "2014": {
+   "pos": 23,
+   "n": 1700,
+   "rate_pct": 1.35
+  },
+  "2015": {
+   "pos": 40,
+   "n": 1841,
+   "rate_pct": 2.17
+  },
+  "2016": {
+   "pos": 13,
+   "n": 1377,
+   "rate_pct": 0.94
+  },
+  "2017": {
+   "pos": 21,
+   "n": 1479,
+   "rate_pct": 1.42
+  },
+  "2018": {
+   "pos": 22,
+   "n": 1877,
+   "rate_pct": 1.17
+  },
+  "2019": {
+   "pos": 25,
+   "n": 1806,
+   "rate_pct": 1.38
+  },
+  "2020": {
+   "pos": 53,
+   "n": 1876,
+   "rate_pct": 2.83
+  },
+  "2021": {
+   "pos": 51,
+   "n": 2221,
+   "rate_pct": 2.3
+  },
+  "2022": {
+   "pos": 32,
+   "n": 1632,
+   "rate_pct": 1.96
+  },
+  "2023": {
+   "pos": 47,
+   "n": 1833,
+   "rate_pct": 2.56
+  },
+  "2024": {
+   "pos": 56,
+   "n": 1706,
+   "rate_pct": 3.28
+  },
+  "2025": {
+   "pos": 54,
+   "n": 2111,
+   "rate_pct": 2.56
+  },
+  "2026": {
+   "pos": 80,
+   "n": 1740,
+   "rate_pct": 4.6
+  }
+ },
+ "cause": {
+  "unusable_n": 14202,
+  "unusable_pct": 54.1,
+  "usable_n": 12033,
+  "counts": {
+   "Undetermine": 9519,
+   "Debris Burn": 3534,
+   "Natural": 2420,
+   "": 2218,
+   "Celebration": 1989,
+   "Miscellaneous": 1467,
+   "Equip/Vehicle": 1421,
+   "DNR NOT RESPONSIBLE": 998,
+   "Power Gen": 812,
+   "Fireworks": 554,
+   "Arson": 496,
+   "Firearms": 240,
+   "Minor with Fire": 223,
+   "Smoking": 222,
+   "Railroad": 122
+  }
+ },
+ "coords": {
+  "in_wa_bbox": 26235,
+  "in_wa_bbox_pct": 100.0,
+  "missing": 0,
+  "outside_bbox": 0,
+  "lat_range": [
+   45.557811,
+   48.99963
+  ],
+  "lon_range": [
+   -124.689297,
+   -116.943457
+  ]
+ },
+ "fields": {
+  "DSCVR_TM_pct": 100.0,
+  "CONTROL_DT_pct": 58.6,
+  "FIRE_OUT_DT_pct": 58.6,
+  "SITE_ELEV_pct": 35.0,
+  "COUNTY_pct": 100.0,
+  "REGION_pct": 100.0
+ },
+ "duration_days": {
+  "n": 15381,
+  "median": 0.0,
+  "negative": 41
+ },
+ "near_duplicates": {
+  "groups_gt1": 192,
+  "rows_involved": 411,
+  "max_group": 16
+ },
+ "counties": {
+  "n": 40,
+  "top10": {
+   "STEVENS": 4279,
+   "SPOKANE": 4190,
+   "OKANOGAN": 2675,
+   "KITTITAS": 1043,
+   "THURSTON": 1038,
+   "KLICKITAT": 1023,
+   "PEND OREILLE": 989,
+   "MASON": 954,
+   "FERRY": 931,
+   "COWLITZ": 836
+  }
+ },
+ "top_counties_by_large_fires": {
+  "OKANOGAN": 82,
+  "YAKIMA": 58,
+  "CHELAN": 54,
+  "KITTITAS": 51,
+  "SPOKANE": 34,
+  "KLICKITAT": 32,
+  "DOUGLAS": 32,
+  "STEVENS": 28,
+  "GRANT": 26,
+  "FERRY": 25
+ }
+}

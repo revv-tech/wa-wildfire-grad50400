@@ -1,0 +1,179 @@
+================================================================================
+CORRECTIONS AND NOTES — Sections 4, 5, 8
+These are editing notes with verified facts, not prose to paste.
+Generated 2026-11-08 from analysis/out/*.json
+================================================================================
+
+--------------------------------------------------------------------------------
+AUTHORITATIVE NUMBERS (one source of truth — use these, not older drafts)
+--------------------------------------------------------------------------------
+DNR file (all rows):            31,939 records, 38 columns, OBJECTID 1..31939 no gaps
+Portal CSV export returns:      9,528 of 31,939 (~30%), silently, no error
+Timestamps:                     epoch MILLISECONDS; 28,947 records at 07:00 UTC
+                                (= midnight Pacific Daylight Time); 11 at 19:00 UTC
+Preferred timestamp method:     combine DSCVR_DT + DSCVR_TM, localize to
+                                America/Los_Angeles, convert to UTC -> true report instant
+                                (layer metadata declares Pacific Standard Time,
+                                America/Los_Angeles, respectsDaylightSaving=true)
+
+gridMET files on disk:          132 of 135 variable-years (3 re-downloading)
+gridMET grid:                   1/24 deg (~4 km); WA clip = 88 x 192 cells
+                                lat DESCENDING from 49.4; lon ASCENDING from -124.7667
+Weather lag adopted:            d-2 (gridMET revises recent days, so d-1 may not have
+                                been AVAILABLE at report time)
+
+MERGED COHORT (notebook exclusions + local weather join, 12 seasons, d-2):
+  candidate (no closure filter):  12,689 fires,  458 positives,  3.61%
+  primary  (with closure filter): 11,862 fires,  355 positives,  2.99%
+  RECOMMENDATION: use the candidate set. See closure-filter bias below.
+
+Oriented AUC (0.5 = no signal; fuel moisture and humidity run inverse):
+  erc              0.803        fm1000           0.803
+  fm100            0.775        bi               0.763
+  vpd_mean_7d      0.752        vpd              0.751
+  rmin             0.748        precip_sum_30d   0.712
+  tmmx             0.700        pr               0.551
+  vs               0.510
+  month-only baseline            0.596
+  -> ERC holds ~0.80 across both cohorts and both lags (d-1 and d-2): robust.
+
+Leakage test (identical 19,272 fires, same-day vs prior-day):
+  vs      0.599 -> 0.519   (-0.079)  <-- the leak
+  fm100   0.795 -> 0.780   (-0.014)
+  fm1000  0.803 -> 0.795   (-0.008)
+  erc     0.809 -> 0.804   (-0.005)
+  9 fires excluded (reported 1 January, no prior day in that year's file)
+
+gridMET NCSS corruption:
+  lat, lon AND day coordinate variables entirely zero-filled (100%, every value)
+  SEPARATELY ~9% of DATA cells zero-filled
+  values wrong: max ERC across the WA grid on 1 July 2020 = 34 in subset vs 116
+  in the authoritative file
+  (Different trap, also real: NCSS *CSV* output returns PACKED short integers
+   needing scale_factor / add_offset and fill masking.)
+
+Other DNR defects:  41 records with containment before discovery
+                    164 near-duplicate groups / 355 records, largest group 16
+                    37% of window records recorded as exactly 0 acres
+Cause unusable:     45.5% narrow (Undetermine + blank) / 54.0% broad
+                    (+ Miscellaneous + DNR NOT RESPONSIBLE)
+Per-season rate:    0.94% (2016) to 4.60% (2026) — fivefold swing
+Geography:          large fires concentrate east of Cascades — Okanogan 68,
+                    Yakima 45, Chelan 45, Kittitas 43; 40 counties
+
+--------------------------------------------------------------------------------
+SECTION 4 — AVAILABILITY / LICENSING / ETHICS — 3 notes
+--------------------------------------------------------------------------------
+[1] VERIFY BEFORE SUBMITTING: "The gridMET publisher expressly waives copyright
+    and related rights" is a specific legal assertion and has NOT been verified.
+    Either cite where you found it, or soften to "publishes under terms permitting
+    research use with attribution."
+
+[2] REPLACE the vague risk sentence. You wrote: "Although records lack direct
+    personal identifiers, this reduces rather than eliminates potential privacy and
+    reputational risks." A reader will ask which risk. The concrete version:
+    ignition points are reported at coordinates near private property, so an
+    arson-classified incident remains locatable even without names attached.
+
+[3] MOVE the cause-leakage point. It currently appears in Section 4 and Section 8.
+    Keep it in Section 8 as a limitation; leave Section 4 to ethics proper.
+
+NOTE: the licensing paragraph is the strongest part — the distinction between DNR
+claiming copyright in its service metadata while gridMET waives rights is a real
+finding, and "publish code, not redistributed data" is the right conclusion. Keep it.
+
+--------------------------------------------------------------------------------
+SECTION 5 — HOW THE DATA WAS OBTAINED — 1 problem, 3 fixes
+--------------------------------------------------------------------------------
+[PROBLEM] The method description is out of date in two places:
+
+  (a) You wrote that interpreting timestamps as UTC "preserved their calendar
+      dates." That was the intermediate approach. The pipeline now combines
+      DSCVR_DT with DSCVR_TM and localizes to America/Los_Angeles, giving a true
+      report INSTANT, not a date. Describe what was actually done.
+
+  (b) Section 5 says the lag is d-1. The merged pipeline uses d-2, because gridMET
+      revises its most recent days, so d-1 may not have been AVAILABLE at report
+      time. Pick ONE convention and use it in every section. Recommend d-2 — more
+      defensible and costs nothing (ERC 0.803 at d-2 vs 0.804 at d-1).
+
+[FIX 1] 115 -> 132 of 135 variable-year files.
+
+[FIX 2] "the wind-speed metric decreased from 0.599 to 0.519" — name the metric:
+        oriented AUC. "Metric" is vague in a section that mentions no others.
+
+[FIX 3] Paragraph 2 is overloaded — it carries timezone encoding AND the entire
+        leakage investigation in ~200 words. Split the leakage material into its
+        own paragraph. It is a distinct finding and the strongest one in the section.
+
+[LENGTH] ~460 words against a 300 target. Splitting will not help. Cut detail from
+         the extraction paragraph — the REST pagination mechanics matter less than
+         the fact that the export silently truncated.
+
+KEEP: "structural file validity does not guarantee numerical accuracy" — best
+      sentence in the section.
+
+--------------------------------------------------------------------------------
+SECTION 8 — LIMITATIONS AND RISKS — 11 bullets
+Each states the limitation AND the mitigation. One without a mitigation reads as
+unexamined. Target ~300 words, so select — do not use all eleven.
+--------------------------------------------------------------------------------
+1. CLASS IMBALANCE. 3.61% of the candidate cohort reaches 100 acres, so a
+   classifier predicting "never large" scores 96.4% accuracy while being useless.
+   Mitigation: PR-AUC as primary metric, class weighting, recall at a fixed alert
+   budget.
+
+2. RESOLUTION CEILING. Daily 4 km data cannot resolve the multi-hour wind events
+   that drive large runs. Direct evidence: wind at report time separates large from
+   small fires at 0.510 — essentially chance. Mitigation: state the ceiling rather
+   than claiming the model captures blow-up conditions; hourly station or forecast
+   data is the route past it.
+
+3. SPLIT LEAKAGE FROM CLUSTERING. Fires cluster in space and time; 164 groups
+   covering 355 records share a date and a ~1 km location. A random split puts the
+   same event on both sides. Mitigation: leave-one-season-out, a spatial block check
+   holding out a DNR region, deduplication before splitting.
+
+4. SEASON-LEVEL DISTRIBUTION SHIFT. The large-fire rate swings 0.94% (2016) to
+   4.60% (2026), roughly fivefold. A model calibrated on a quiet season is
+   miscalibrated for a severe one. Mitigation: report per-season metrics alongside
+   pooled figures; treat calibration as a reported result, not an assumption.
+
+5. COHORT SELECTION BIAS. Requiring a valid closure date drops 827 fires whose
+   large-fire rate is 12.45%, against 2.99% retained — a 4.2x enrichment of the
+   positive class among the excluded. Mitigation: use the candidate cohort without
+   the closure requirement; report both so the choice is visible.
+
+6. EVENT-CLASS FILTER UNJUSTIFIED. Restricting to FIREEVNT_CLASS_LABEL_NM in
+   {WF, Classified} removes 7,744 records, the largest exclusion after the season
+   filter. Mitigation: document what the excluded classes represent before treating
+   the filter as sound.
+
+7. CAUSE LARGELY UNAVAILABLE AT PREDICTION TIME. 45.5% of records are Undetermine
+   or blank, and cause is typically established by post-fire investigation — after
+   the moment we must predict. Mitigation: optional feature with an explicit unknown
+   level; report results with and without it.
+
+8. WEATHER-VERSION AVAILABILITY UNVERIFIED. gridMET revises recent days, so a value
+   read for d-2 today may differ from what existed at report time. Mitigation: the
+   d-2 convention, and noting that true operational replay needs archived
+   forecast-time data.
+
+9. COVERAGE BOUNDARY. DNR reporting covers fires on or threatening DNR-protected
+   lands and incidents involving DNR suppression assistance — not all Washington
+   wildfires. Fires on federal and tribal land are under-represented, bounding the
+   population the conclusions describe. Mitigation: state the bound in any
+   performance claim; cross-check against NIFC perimeters.
+
+10. LABEL NOISE. Final acreage is an administrative figure revised after the fact;
+    37% of window records are recorded as exactly zero acres and 41 have containment
+    logged before discovery. Mitigation: validity filters, plus threshold sensitivity
+    checks at 10 and 300 acres.
+
+11. TWO COHORT DEFINITIONS IN CIRCULATION. The Colab notebook reports 17,079 fires
+    with 445 positives (2.61%); the merged pipeline reports 12,689 with 458 (3.61%),
+    differing on window and weather availability. Mitigation: fix one definition
+    before anyone writes Sections 6 or 7. This is the most likely source of an
+    internal contradiction in the submission.
+
+================================================================================

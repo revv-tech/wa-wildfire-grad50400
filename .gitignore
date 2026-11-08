@@ -1,0 +1,23 @@
+# Reproducible by analysis/fetch_gridmet.py — 849 MB, do not commit
+data/gridmet/
+
+# Raw NOAA nClimDiv bulk files — 309 MB, reproducible by analysis/fetch_ncei.sh
+data/ncei/climdiv-*
+
+# Stale intermediates, superseded by data/joined/merged_*.csv
+data/joined/fires_gridmet_2012.csv
+data/joined/fires_gridmet_2012_2013.csv
+
+# Draft report prose — the team writes the submission; not shared to avoid
+# anyone writing from a machine-generated draft
+writeup/checkpoint1.html
+writeup/checkpoint1_fixed.html
+
+__pycache__/
+*.pyc
+.DS_Store
+
+# Course materials supplied by the instructor — not ours to redistribute
+*.pdf
+ProjectCheckpoint1.tex
+SampleWriteupCP1.ipynb - Colab.pdf

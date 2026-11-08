@@ -1,0 +1,108 @@
+{
+ "gridmet_seasons": [
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "weather_lag_days": 2,
+ "attrition": [
+  {
+   "rule": "weather_season_unavailable",
+   "newly_excluded": 5704,
+   "remaining": 26235
+  },
+  {
+   "rule": "event_class_not_accepted",
+   "newly_excluded": 9887,
+   "remaining": 16348
+  },
+  {
+   "rule": "acreage_missing_negative_or_zero",
+   "newly_excluded": 69,
+   "remaining": 16279
+  },
+  {
+   "rule": "invalid_location",
+   "newly_excluded": 0,
+   "remaining": 16279
+  },
+  {
+   "rule": "invalid_discovery_timestamp",
+   "newly_excluded": 0,
+   "remaining": 16279
+  },
+  {
+   "rule": "strict_duplicate_unresolved",
+   "newly_excluded": 49,
+   "remaining": 16230
+  },
+  {
+   "rule": "chronology_requires_review",
+   "newly_excluded": 146,
+   "remaining": 16084
+  },
+  {
+   "rule": "missing_valid_closure_proxy",
+   "newly_excluded": 943,
+   "remaining": 15141
+  }
+ ],
+ "candidate_no_closure": {
+  "rows": 16082,
+  "positives": 552,
+  "rate_pct": 3.43,
+  "oriented_auc": {
+   "erc": 0.805,
+   "bi": 0.757,
+   "fm100": 0.781,
+   "fm1000": 0.807,
+   "vpd": 0.752,
+   "tmmx": 0.699,
+   "rmin": 0.748,
+   "vs": 0.514,
+   "pr": 0.543,
+   "vpd_mean_7d": 0.756,
+   "precip_sum_30d": 0.704
+  },
+  "month_only_auc": 0.605,
+  "output": "merged_candidate_no_closure.csv"
+ },
+ "primary_with_closure": {
+  "rows": 15139,
+  "positives": 446,
+  "rate_pct": 2.95,
+  "oriented_auc": {
+   "erc": 0.807,
+   "bi": 0.763,
+   "fm100": 0.781,
+   "fm1000": 0.808,
+   "vpd": 0.748,
+   "tmmx": 0.693,
+   "rmin": 0.746,
+   "vs": 0.507,
+   "pr": 0.544,
+   "vpd_mean_7d": 0.754,
+   "precip_sum_30d": 0.698
+  },
+  "month_only_auc": 0.612,
+  "output": "merged_primary_with_closure.csv"
+ },
+ "closure_filter_bias": {
+  "dropped_rows": 943,
+  "dropped_positives": 106,
+  "dropped_rate_pct": 11.24,
+  "retained_rate_pct": 2.95
+ }
+}

@@ -1,0 +1,78 @@
+================================================================================
+EVENT-CLASS EXCLUSION — VERIFIED
+Closes the pending item in Section 8. Population: 26,235 fires, 2012-2026.
+Source: data/dnr/dnr_fire_statistics_2008_present.csv
+2026-11-08
+================================================================================
+
+WHAT THE 9,887 EXCLUDED RECORDS ACTUALLY ARE
+--------------------------------------------------------------------------------
+  Class                        n      large(>=100ac)   zero-acre
+  False Alarm              5,883            0            100%
+  FA                       1,239            0            100%
+  Other Agency             1,211           34           79.9%
+  NS                         845            0            100%
+  Unclassified               575            0            100%
+  SF / DF / VF / OR / RX / PP  134          0            100%
+
+  RETAINED for comparison:
+  Classified              11,176          316            0.44%
+  WF                       5,172          237            0.39%
+
+8,676 of the 9,887 are trivially correct to exclude: six classes, every record at
+exactly zero acres, not one reaching 100 acres. False alarms and administrative
+categories, not fire events.
+
+"OTHER AGENCY" IS THE REAL QUESTION — AND IT SHOULD STILL BE EXCLUDED
+--------------------------------------------------------------------------------
+These are genuine wildfires, including ST MARYS MISSION ROAD at 16,840 acres
+(Okanogan, 2012). Dropping 34 real large fires looks wrong at first. Three facts
+say otherwise:
+
+1. The class only exists 2012-2018. It appears in no season from 2019 onward — a
+   discontinued coding practice, absent from 7 of the 15 seasons.
+
+2. Acreage was only ever recorded for it in 2012-2013. Of 1,211 records, just 244
+   carry any acreage: 119 in 2012, 125 in 2013, and none thereafter.
+
+3. Those 244 are selectively recorded. 13.9% reached 100 acres, against 2.8% for
+   Classified and 4.6% for WF — a three- to five-fold enrichment. DNR logged acreage
+   for other-agency fires only when they mattered.
+
+Including them would inject 244 fires, concentrated entirely in two seasons, carrying
+a 13.9% large-fire rate into a 3.4% cohort. A model would learn "2012-2013 Other
+Agency => large", which is a RECORDING ARTIFACT, NOT FIRE BEHAVIOUR — and it would
+corrupt leave-one-season-out validation specifically, since the artifact lives in
+two folds.
+
+By contrast the retained classes are clean: WF and Classified both carry acreage on
+99.6% of records, across all 15 seasons.
+
+DRAFT WORDING FOR THE PENDING ITEM
+--------------------------------------------------------------------------------
+Restricting the cohort to event classes WF and Classified removes 9,887 records. Of
+these, 8,676 fall in six administrative classes — False Alarm, FA, NS, Unclassified,
+and minor structure, debris and vehicle categories — in which every record is
+zero-acre and none reached 100 acres. The remaining 1,211 "Other Agency" records
+describe genuine fires, but the class is discontinued after 2018, acreage was
+recorded only in 2012 and 2013, and those 244 records carry a 13.9% large-fire rate
+against 2.8-4.6% in the retained classes. Their inclusion would introduce a
+season-specific recording artifact rather than additional signal. The retained
+classes carry acreage on 99.6% of records across all seasons.
+
+CAVEAT — DO NOT OVERSTATE
+--------------------------------------------------------------------------------
+The ArcGIS service publishes NO coded-value domain for FIREEVNT_CLASS_CD or
+FIREEVNT_CLASS_LABEL_NM (both return domain: null). The readings of FA, NS, SF, DF,
+VF, OR, RX and PP are INFERRED from their zero-acre behaviour, not taken from
+documentation. Since every one of those classes is empty of fires, the inference does
+not affect the exclusion decision — but do not assert specific expansions of those
+abbreviations in the write-up.
+
+Layer description, verbatim from the service, useful for the coverage-boundary
+limitation: "This dataset is used to track wildfire information, assess wildfire
+risks, and to plan wildfire prevention activities. It includes information about
+wildfires that are threatening DNR-protected lands, where DNR assisted in
+suppression, or wildfires that have occurred on lands protected by the Washington
+State Department of Natural Resources, 2008 to present."
+================================================================================
