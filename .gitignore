@@ -21,3 +21,8 @@ __pycache__/
 *.pdf
 ProjectCheckpoint1.tex
 SampleWriteupCP1.ipynb - Colab.pdf
+
+# Locally installed agent skills — tooling, not part of the project codebase
+.agents/
+.claude/
+skills-lock.json
