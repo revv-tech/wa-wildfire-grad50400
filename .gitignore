@@ -26,3 +26,6 @@ SampleWriteupCP1.ipynb - Colab.pdf
 .agents/
 .claude/
 skills-lock.json
+
+# Local virtualenv
+.venv/
