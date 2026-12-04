@@ -1,4 +1,8 @@
-numpy
-pandas
-netCDF4
-scikit-learn
+# Pinned to the versions the committed results were produced with.
+# Python 3.15.0. Reproduce with:
+#   python -m venv .venv && .venv/bin/pip install -r requirements.txt
+#   .venv/bin/python analysis/validate_splits.py
+netCDF4==1.7.5.1.post1
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
