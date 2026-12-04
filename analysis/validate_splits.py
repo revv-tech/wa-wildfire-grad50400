@@ -146,7 +146,29 @@ def evaluate(train, test, label, extra):
         row[f'rec_{name}'] = round(float((flag & (y == 1)).sum() / y.sum()), 3) if y.sum() else None
         row[f'prec_{name}'] = round(float((y[flag] == 1).mean()), 4) if flag.sum() else 0.0
         row[f'fit_s_{name}'] = round(d['fit_s'], 3)
+        # raw counts so section 21 can state the operational load a dispatcher sees.
+        # Added after a Check-In #2 peer review asked for alerts and misses per 100
+        # fires rather than rates alone.
+        row[f'tp_{name}'] = int((flag & (y == 1)).sum())
+        row[f'fp_{name}'] = int((flag & (y == 0)).sum())
+        row[f'fn_{name}'] = int((~flag & (y == 1)).sum())
     return row
+
+
+def operational(rows, cols):
+    """Pooled confusion counts, expressed per 100 reported fires."""
+    out = {}
+    n = sum(r['n_test'] for r in rows)
+    for c in cols:
+        tp = sum(r[f'tp_{c}'] for r in rows)
+        fp = sum(r[f'fp_{c}'] for r in rows)
+        fn = sum(r[f'fn_{c}'] for r in rows)
+        out[c] = {'large_fires': tp + fn, 'caught': tp, 'missed': fn, 'false_alarms': fp,
+                  'alerts_per_100': round(100 * (tp + fp) / n, 1),
+                  'caught_per_100': round(100 * tp / n, 2),
+                  'missed_per_100': round(100 * fn / n, 2),
+                  'false_alarms_per_catch': round(fp / tp, 1) if tp else None}
+    return out
 
 
 def temporal_folds(df):
@@ -243,6 +265,18 @@ def run(name):
             for m in MODELS}
     print(f"\n  mean fit seconds per fold: {fits}")
     res['mean_fit_seconds'] = fits
+
+    op = operational(temporal, cols)
+    res['operational_temporal'] = op
+    print(f"\n  OPERATIONAL LOAD, pooled over the 13 forward-chained seasons")
+    print(f"    {'':<12}{'large':>8}{'caught':>8}{'missed':>8}{'alerts':>9}"
+          f"{'alerts':>9}{'false/':>9}")
+    print(f"    {'':<12}{'fires':>8}{'':>8}{'':>8}{'raised':>9}{'per 100':>9}{'catch':>9}")
+    for c in cols:
+        o = op[c]
+        print(f"    {c:<12}{o['large_fires']:>8}{o['caught']:>8}{o['missed']:>8}"
+              f"{o['caught'] + o['false_alarms']:>9}{o['alerts_per_100']:>9}"
+              f"{o['false_alarms_per_catch'] if o['false_alarms_per_catch'] is not None else '-':>9}")
     # wall-clock varies run to run; keeping it per fold would make the committed
     # JSON non-reproducible, so only the mean is published
     for r in temporal + spatial:
