@@ -1,10 +1,12 @@
 import os, sys, urllib.request, shutil, calendar, traceback
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from netCDF4 import Dataset
 
 VENV_OK=True
-OUT='/Users/revvro/Git/ProjectCheckpoint1/data/gridmet'
-TMP='/private/tmp/claude-501/-Users-revvro-Git-ProjectCheckpoint1/ccb63163-2a9d-4c72-b9af-8e1c7abce7d1/scratchpad/tmp_nc'
+OUT=os.path.join(ROOT, 'data/gridmet')
+TMP=os.path.join(ROOT, 'data', 'tmp_nc')
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
 N,S,W,E = 49.10, 45.48, -124.85, -116.80
 VARS=['erc','bi','fm100','fm1000','vpd','tmmx','rmin','vs','pr']

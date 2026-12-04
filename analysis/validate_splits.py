@@ -23,14 +23,16 @@ Design decisions taken here, with reasons, because the write-up has to state the
 """
 import json
 import time
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-D = '/Users/revvro/Git/ProjectCheckpoint1/data/joined'
-OUT = '/Users/revvro/Git/ProjectCheckpoint1/analysis/out/validation_splits.json'
+D = os.path.join(ROOT, 'data/joined')
+OUT = os.path.join(ROOT, 'analysis/out/validation_splits.json')
 EXCLUDE_SEASONS = (2026,)
 MIN_TRAIN_SEASONS = 5
 N_COUNTY_FOLDS = 5
@@ -237,10 +239,14 @@ def run(name):
         for m, nm in (('auc', 'mean AUC'), ('ap', 'mean PR-AUC'),
                       ('rec', 'mean recall'), ('prec', 'mean prec.')):
             print(f"    {nm:<13}" + ''.join(f"{s[f'{m}_{c}']['mean']:>12}" for c in cols))
-    fits = {m: round(np.mean([r[f'fit_s_{m}'] for r in temporal + spatial]), 3)
+    fits = {m: round(float(np.mean([r[f'fit_s_{m}'] for r in temporal + spatial])), 2)
             for m in MODELS}
     print(f"\n  mean fit seconds per fold: {fits}")
     res['mean_fit_seconds'] = fits
+    # wall-clock varies run to run; keeping it per fold would make the committed
+    # JSON non-reproducible, so only the mean is published
+    for r in temporal + spatial:
+        for k in [k for k in r if k.startswith('fit_s_')]: r.pop(k)
     return res
 
 

@@ -12,13 +12,15 @@ Reports the candidate cohort (no closure requirement) AND the primary cohort, be
 the closure filter is not missing-at-random.
 """
 import os, glob, json, calendar
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 from netCDF4 import Dataset
 
-GM='/Users/revvro/Git/ProjectCheckpoint1/data/gridmet'
-SRC='/Users/revvro/Git/ProjectCheckpoint1/data/dnr/dnr_fire_statistics_2008_present.csv'
-OUTD='/Users/revvro/Git/ProjectCheckpoint1/data/joined'
-STATS='/Users/revvro/Git/ProjectCheckpoint1/analysis/out/merge_stats.json'
+GM=os.path.join(ROOT, 'data/gridmet')
+SRC=os.path.join(ROOT, 'data/dnr/dnr_fire_statistics_2008_present.csv')
+OUTD=os.path.join(ROOT, 'data/joined')
+STATS=os.path.join(ROOT, 'analysis/out/merge_stats.json')
 VARS=['erc','bi','fm100','fm1000','vpd','tmmx','rmin','vs','pr']
 LAG=2            # notebook convention: latest weather day = report date - 2
 THRESH=100.0

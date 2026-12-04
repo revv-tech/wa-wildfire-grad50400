@@ -7,13 +7,15 @@ Runs on whatever years are COMPLETE on disk, so it can be re-run as downloads fi
 gridMET lat is DESCENDING; dates in the DNR CSV are epoch milliseconds.
 """
 import os, glob, json, calendar, sys
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 from netCDF4 import Dataset
 
-GM='/Users/revvro/Git/ProjectCheckpoint1/data/gridmet'
-SRC='/Users/revvro/Git/ProjectCheckpoint1/data/dnr/dnr_fire_statistics_2008_present.csv'
-OUTD='/Users/revvro/Git/ProjectCheckpoint1/data/joined'
-STATS='/Users/revvro/Git/ProjectCheckpoint1/analysis/out/join_stats.json'
+GM=os.path.join(ROOT, 'data/gridmet')
+SRC=os.path.join(ROOT, 'data/dnr/dnr_fire_statistics_2008_present.csv')
+OUTD=os.path.join(ROOT, 'data/joined')
+STATS=os.path.join(ROOT, 'analysis/out/join_stats.json')
 VARS=['erc','bi','fm100','fm1000','vpd','tmmx','rmin','vs','pr']
 THRESH=100.0
 os.makedirs(OUTD, exist_ok=True)

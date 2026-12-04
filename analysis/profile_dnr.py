@@ -4,11 +4,13 @@ Target problem: at report time, will a fire reach >=100 acres?
 Analysis window is 2012-2024, matching available gridMET coverage.
 """
 import json, collections
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import pandas as pd
 
-SRC='/Users/revvro/Git/ProjectCheckpoint1/data/dnr/dnr_fire_statistics_2008_present.csv'
-OUT='/Users/revvro/Git/ProjectCheckpoint1/analysis/out/dnr_stats.json'
+SRC=os.path.join(ROOT, 'data/dnr/dnr_fire_statistics_2008_present.csv')
+OUT=os.path.join(ROOT, 'analysis/out/dnr_stats.json')
 W0, W1 = 2012, 2026
 THRESH = 100.0
 
