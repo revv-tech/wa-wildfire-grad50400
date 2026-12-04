@@ -22,7 +22,12 @@ Design decisions taken here, with reasons, because the write-up has to state the
    a sensitivity check, because the closure filter is not missing-at-random.
 """
 import json
+import time
 import numpy as np, pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 D = '/Users/revvro/Git/ProjectCheckpoint1/data/joined'
 OUT = '/Users/revvro/Git/ProjectCheckpoint1/analysis/out/validation_splits.json'
@@ -31,6 +36,24 @@ MIN_TRAIN_SEASONS = 5
 N_COUNTY_FOLDS = 5
 THIN_FOLD = 10          # fewer positives than this and a fold estimate is noise
 FEATS = ['fm1000', 'erc']
+RECALL_TARGET = 0.80    # section 10.3's target; threshold is picked on train to hit it
+
+# County and region are deliberately absent: under the spatial protocol a held-out
+# county never appears in training, so encoding geography is useless on unseen groups.
+# lat/lon supply the "location" that section 12 asks for.
+X_COLS = ['erc', 'bi', 'fm100', 'fm1000', 'vpd', 'tmmx', 'rmin', 'vs', 'pr',
+          'vpd_mean_7d', 'precip_sum_30d', 'month', 'lat', 'lon']
+
+# shortcut: fixed hyperparameters, not the per-fold search sections 12-13 describe,
+# to fit the Step 5 deadline. Upgrade to an inner search on the last training season.
+MODELS = {
+    'gbt': lambda: HistGradientBoostingClassifier(
+        max_depth=4, learning_rate=0.05, min_samples_leaf=20, random_state=0),
+    'logreg': lambda: make_pipeline(
+        StandardScaler(),
+        LogisticRegression(penalty='l2', C=1.0, class_weight='balanced',
+                           max_iter=1000, random_state=0)),
+}
 
 
 def auc(s, y):
@@ -57,24 +80,70 @@ def avg_precision(s, y):
     return float((prec * y2).sum() / y2.sum())
 
 
+def threshold_at_recall(scores, y, target=RECALL_TARGET):
+    """Lowest cutoff on THIS fold's scores reaching `target` recall.
+
+    Called on the training fold only, so the operating point never sees held-out data.
+    """
+    m = np.isfinite(scores)
+    s, yy = scores[m], y[m]
+    if yy.sum() == 0: return np.inf
+    o = np.argsort(-s, kind='mergesort')
+    hit = np.cumsum(yy[o]) / yy.sum()
+    i = int(np.argmax(hit >= target))         # first index reaching the target
+    return float(s[o][i])
+
+
 def scorers(train, test):
-    """Each returns test-set scores, oriented using the training fold only."""
+    """name -> {test, train, fit_s}. Oriented or fitted on the training fold only."""
+    ytr = train.reaches_100_acres.values
     out = {}
+
     rate = train.groupby('month').reaches_100_acres.mean()
-    out['month_only'] = test.month.map(rate).fillna(train.reaches_100_acres.mean()).values.astype(float)
+    fallback = train.reaches_100_acres.mean()
+    out['month_only'] = {
+        'test': test.month.map(rate).fillna(fallback).values.astype(float),
+        'train': train.month.map(rate).fillna(fallback).values.astype(float),
+        'fit_s': 0.0}
+
     for f in FEATS:
-        sign = 1.0 if auc(train[f].values.astype(float), train.reaches_100_acres.values) >= 0.5 else -1.0
-        out[f] = sign * test[f].values.astype(float)
+        sign = 1.0 if auc(train[f].values.astype(float), ytr) >= 0.5 else -1.0
+        out[f] = {'test': sign * test[f].values.astype(float),
+                  'train': sign * train[f].values.astype(float), 'fit_s': 0.0}
+
+    Xtr, Xte = train[X_COLS].values, test[X_COLS].values
+    # section 12 specifies sample weighting for imbalance; logreg uses class_weight instead
+    w = np.where(ytr == 1, (ytr == 0).sum() / max((ytr == 1).sum(), 1), 1.0)
+    for name, build in MODELS.items():
+        model = build()
+        t0 = time.perf_counter()
+        model.fit(Xtr, ytr, **({'sample_weight': w} if name == 'gbt' else {}))
+        fit_s = time.perf_counter() - t0
+        out[name] = {'test': model.predict_proba(Xte)[:, 1],
+                     'train': model.predict_proba(Xtr)[:, 1], 'fit_s': fit_s}
     return out
 
 
 def evaluate(train, test, label, extra):
-    y = test.reaches_100_acres.values
+    y, ytr = test.reaches_100_acres.values, train.reaches_100_acres.values
     row = {'fold': label, 'n_train': int(len(train)), 'n_test': int(len(test)),
            'pos_test': int(y.sum()), 'thin': bool(y.sum() < THIN_FOLD), **extra}
-    for name, s in scorers(train, test).items():
-        row[f'auc_{name}'] = round(auc(s, y), 3) if np.isfinite(auc(s, y)) else None
+    for name, d in scorers(train, test).items():
+        s = d['test']
+        assert np.isfinite(s).any(), f'{name} produced no finite scores on {label}'
+        a = auc(s, y)
+        row[f'auc_{name}'] = round(a, 3) if np.isfinite(a) else None
         row[f'ap_{name}'] = round(avg_precision(s, y), 4) if y.sum() else None
+
+        thr = threshold_at_recall(d['train'], ytr)
+        if np.isfinite(thr) and ytr.sum():
+            got = ((d['train'] >= thr) & (ytr == 1)).sum() / ytr.sum()
+            assert got >= RECALL_TARGET - 1e-9, f'{name} train recall {got:.3f} on {label}'
+        flag = np.isfinite(s) & (s >= thr)
+        row[f'thr_{name}'] = round(thr, 4) if np.isfinite(thr) else None
+        row[f'rec_{name}'] = round(float((flag & (y == 1)).sum() / y.sum()), 3) if y.sum() else None
+        row[f'prec_{name}'] = round(float((y[flag] == 1).mean()), 4) if flag.sum() else 0.0
+        row[f'fit_s_{name}'] = round(d['fit_s'], 3)
     return row
 
 
@@ -137,7 +206,8 @@ def run(name):
     cov = sum(r['n_test'] for r in spatial if r['fold'].startswith('county-fold'))
     assert cov == len(df), f'county folds cover {cov} of {len(df)} rows'
 
-    keys = [f'auc_{s}' for s in ['month_only'] + FEATS]
+    cols = ['month_only'] + FEATS + list(MODELS)
+    keys = [f'{m}_{s}' for m in ('auc', 'ap', 'prec', 'rec') for s in cols]
     res = {'rows_in_file': n_before, 'rows_evaluated': len(df),
            'excluded_seasons': list(EXCLUDE_SEASONS),
            'temporal_folds': temporal, 'spatial_folds': spatial,
@@ -152,19 +222,25 @@ def run(name):
     for title, rows in (('TEMPORAL (forward chaining)', temporal),
                         ('SPATIAL (county folds, then leave-one-region-out)', spatial)):
         print(f"\n  {title}")
-        print(f"    {'fold':<22}{'n_test':>7}{'pos':>5}  "
-              + ''.join(f'{s:>12}' for s in ['month_only'] + FEATS))
+        print(f"    {'fold':<20}{'n_test':>7}{'pos':>5}  "
+              + ''.join(f'{s:>12}' for s in cols))
         for r in rows:
             flag = ' *' if r['thin'] else '  '
-            print(f"    {r['fold']:<22}{r['n_test']:>7}{r['pos_test']:>5}{flag}"
-                  + ''.join(f"{r[f'auc_{s}']:>12}" for s in ['month_only'] + FEATS))
+            print(f"    {r['fold']:<20}{r['n_test']:>7}{r['pos_test']:>5}{flag}"
+                  + ''.join(f"{r[f'auc_{s}']:>12}" for s in cols))
     print("\n    * fewer than %d positives: treat the fold as a spread, not a point"
           % THIN_FOLD)
     for lbl, key in (('temporal', 'temporal_summary'), ('county', 'county_summary'),
                      ('region', 'region_summary')):
         s = res[key]
-        print(f"\n  {lbl} mean AUC   " + '   '.join(
-            f"{k.replace('auc_','')} {s[k]['mean']} [{s[k]['min']}-{s[k]['max']}]" for k in keys))
+        print(f"\n  {lbl:<9}" + ''.join(f'{c:>12}' for c in cols))
+        for m, nm in (('auc', 'mean AUC'), ('ap', 'mean PR-AUC'),
+                      ('rec', 'mean recall'), ('prec', 'mean prec.')):
+            print(f"    {nm:<13}" + ''.join(f"{s[f'{m}_{c}']['mean']:>12}" for c in cols))
+    fits = {m: round(np.mean([r[f'fit_s_{m}'] for r in temporal + spatial]), 3)
+            for m in MODELS}
+    print(f"\n  mean fit seconds per fold: {fits}")
+    res['mean_fit_seconds'] = fits
     return res
 
 
